@@ -149,6 +149,24 @@ These variants looked better on the validation period but did not carry over to 
 
 Main libraries: `pandas`, `numpy`, `statsmodels`, `scikit-learn`, `xgboost`, `lightgbm`, `prophet`, `tensorflow`, `shap`, `autots`, `scipy`, `matplotlib`.
 
+## Verify the published forecast results without training
+
+The committed test forecasts include actual prices and predictions, so you can
+recompute selected reported results without downloading the original data or
+installing the ML stack. From the repository root, with Python 3.10+:
+
+```bash
+python scripts/audit_forecasts.py
+python -m unittest discover -s tests
+```
+
+The audit checks all 8,928 quarter-hour timestamps, recomputes the tuned XGBoost
+and one-day seasonal-naive MAE/RMSE at both 15-minute and hourly levels, reports
+the relative hourly MAE gain, and checks conformal prediction interval coverage
+and width. It exits with a nonzero status if the saved tables and recomputed
+values disagree beyond rounding precision. This is an artifact consistency
+check, **not a fresh backtest, model retraining, or evidence against data leakage**.
+
 ## ⚠️ Limitations
 
 - The test period is 93 days, so rankings between close models are noisy.
